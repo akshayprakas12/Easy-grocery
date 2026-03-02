@@ -2,23 +2,22 @@ from itertools import product
 
 from django.shortcuts import render, redirect
 from AdminApp.models import *
-from WebApp.models import *
-
+from WebApp.models import ContactDb, RegistrationDb, CartDb, OrderDb
+from django.contrib import messages
 
 
 # Create your views here.
 def Home(request):
     categories = CategoryDb.objects.all()
     latest_products = ProductDb.objects.all().order_by('-id')[:8]
-    uname=request.session.get("Username")
-    cart_count=0
-    if cart:
-        cart_count=CartDb.objects.filter(UserName=cart).count()
-    return render(request, 'Home.html',{'categories': categories, 'latest_products': latest_products,
-                                        'cart_count':cart_count})
-
+    carts = request.session.get('username')
+    cart_count = 0
+    if carts:
+        cart_count = CartDb.objects.filter(UserName=carts).count()
+    return render(request, 'Home.html',{'categories': categories, 'latest_products': latest_products, 'cart_count': cart_count})
 def About(request):
-    return render(request, 'About.html')
+    categories = CategoryDb.objects.all()
+    return render(request, 'About.html',{'categories': categories})
 def all_products(request):
     categories = CategoryDb.objects.all()
     products = ProductDb.objects.all()
@@ -31,10 +30,11 @@ def FilteredProducts(request,cat_name):
     return render(request, 'Filtered_Products.html',{'products_filtered': products_filtered, 'categories': categories})
 def single_item(request,product_id):
     single_product = ProductDb.objects.get(id=product_id)
-    return render(request, 'single_item.html',{'single_product': single_product})
+    categories = CategoryDb.objects.all()
+    return render(request, 'single_item.html',{'single_product': single_product, 'categories': categories})
 def contact_page(request):
-    catego
-    return render(request, 'Contact_page.html')
+    categories = CategoryDb.objects.all()
+    return render(request, 'Contact_page.html',{'categories': categories})
 def save_contact(request):
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -44,7 +44,8 @@ def save_contact(request):
         obj.save()
         return redirect(contact_page)
 def services(request):
-    return render(request, 'services.html')
+    categories = CategoryDb.objects.all()
+    return render(request, 'services.html' ,{'categories': categories})
 
 def sign_in(request):
     return render(request, 'sign_in.html')
@@ -65,6 +66,7 @@ def save_sign_up(request):
             return redirect(sign_up)
         else:
             obj.save()
+            messages.success(request, 'Registration successful')
             return redirect(sign_in)
 def user_login(request):
     if request.method == 'POST':
@@ -83,6 +85,7 @@ def user_logout(request):
     del request.session['password']
     return redirect(Home)
 def cart(request):
+    categories = CategoryDb.objects.all()
     cart = CartDb.objects.filter(UserName=request.session['username'])
     sub_total = 0
     delivery = 0
@@ -96,8 +99,8 @@ def cart(request):
             delivery = 40
         else:
             delivery = 70
-            grand_total = sub_total + delivery
-    return render(request, 'cart.html',{'cart': cart , 'sub_total':sub_total, 'delivery':delivery, 'grand_total':grand_total})
+        grand_total = sub_total + delivery
+    return render(request, 'cart.html',{'cart': cart , 'sub_total':sub_total, 'delivery':delivery, 'grand_total':grand_total,'categories': categories})
 def save_cart(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -111,8 +114,27 @@ def save_cart(request):
         obj.save()
         return redirect(cart)
 def delete_cart(request,cart_id):
-    cart_delete = CartDb.objects.get(id=cart_id)
+    cart_delete = CartDb.objects.filter(id=cart_id)
     cart_delete.delete()
     return redirect(cart)
+
 def checkout(request):
-    return render(request,"checkout.html")
+    categories = CategoryDb.objects.all()
+    return render(request, 'checkout.html',{'categories': categories})
+def save_checkout(request):
+    if request.method == 'POST':
+        firstname = request.POST.get('firstname')
+        lastname = request.POST.get('lastname')
+        email = request.POST.get('email')
+        place = request.POST.get('place')
+        address = request.POST.get('address')
+        mobile = request.POST.get('mobile')
+        state = request.POST.get('state')
+        pincode = request.POST.get('pincode')
+        totalprice = request.POST.get('totalprice')
+        obj = OrderDb(FirstName=firstname, LastName=lastname, Email=email, Place=place, Address=address,Mobile=mobile,State=state,PinCode=pincode,TotalPrice=totalprice)
+        obj.save()
+        return redirect(checkout)
+
+def payment(request):
+    return render(request, 'payment.html')

@@ -23,7 +23,7 @@ from Easy_Grocery.settings import MEDIA_URL
 import WebApp.urls
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('store/', include(AdminApp.urls)),
+    path('', include(AdminApp.urls)),
     path('easygrocery/', include(WebApp.urls)),
 
 
